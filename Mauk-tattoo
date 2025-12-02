@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>Mauk Tattoo – Single Page</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+
+    /* صفحه QR */
+    #page1 {
+      background: #D4AF37;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* اندازه کوچکتر و باکس دقیقاً وسط */
+    #qrBox {
+      width: 200px;
+      height: 200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* صفحه دوم */
+    #page2 {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      background: url('tattoo-bg.jpg') no-repeat center center/cover;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .btn {
+      background: rgba(0,0,0,0.7);
+      color: white;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 40px;
+      margin: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: rgba(255,0,0,0.8);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+<!-- صفحه ۱: QR -->
+<div id="page1">
+  <div id="qrBox">
+    <canvas id="qrCanvas"></canvas>
+  </div>
+</div>
+
+<!-- صفحه ۲: دکمه‌ها -->
+<div id="page2">
+  <button class="btn"
+          onclick="window.location.href='https://www.instagram.com/mauk._.tattoo?igsh=YXNtY20wNTdhb2Y5&utm_source=qr'">
+    ورود به اینستاگرام
+  </button>
+
+  <button class="btn" onclick="alert('شماره تماس: +98 903 025 2061')">
+    مشاهده شماره تماس
+  </button>
+</div>
+
+<script>
+
+  /* نمایش صفحه دوم در صورت وجود #page2 */
+  if (location.hash === "#page2") {
+    document.getElementById("page1").style.display = "none";
+    document.getElementById("page2").style.display = "flex";
+  }
+
+  /* ساخت QR اشاره‌کننده به همین فایل */
+  const qrLink = location.origin + location.pathname + "#page2";
+
+  QRCode.toCanvas(
+    qrLink,
+    { errorCorrectionLevel: "H", margin: 1, scale: 5 }, // کوچکتر شد
+    function (err, canvas) {
+      if (err) console.error(err);
+
+      const ctx = canvas.getContext("2d");
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const half = Math.floor(canvas.height / 2);
+
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const i = (y * canvas.width + x) * 4;
+          const dark = imgData.data[i] < 128;
+
+          if (dark) {
+            if (y < half) {
+              imgData.data[i] = 180; imgData.data[i+1] = 0; imgData.data[i+2] = 0;
+            } else {
+              imgData.data[i] = 0; imgData.data[i+1] = 0; imgData.data[i+2] = 0;
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      document.getElementById("qrCanvas").replaceWith(canvas);
+    }
+  );
+</script>
+
+</body>
+</html>
