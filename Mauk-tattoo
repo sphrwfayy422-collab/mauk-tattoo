@@ -90,7 +90,7 @@
   }
 
   /* ساخت QR اشاره‌کننده به همین فایل */
-  const qrLink = location.origin + location.pathname + "#page2";
+  const qrLink = "https://sphrwfayy422-collab.github.io/mauk-tattoo/#page2";
 
   QRCode.toCanvas(
     qrLink,
